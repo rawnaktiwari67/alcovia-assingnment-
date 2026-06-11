@@ -1,0 +1,89 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "focus-success",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "763e16cd-6aed-48af-9026-54752a39972d",
+      "name": "Webhook",
+      "webhookId": "f6e9f8a1-915e-46c4-95bc-f0c82be9b120"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\nif (!staticData.seenSessions) staticData.seenSessions = [];\n\nconst sessionId = $input.first().json.sessionId;\n\nif (staticData.seenSessions.includes(sessionId)) {\n  return [];\n}\n\nstaticData.seenSessions.push(sessionId);\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "923760fe-82f8-41dd-911c-6a98d33ee619",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"notification\": \"={{ $json.message }}\",\n  \"sessionId\": \"={{ $json.sessionId }}\",\n  \"streak\": \"={{ $json.streak }}\",\n  \"coins\": \"={{ $json.coins }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "660c4e43-67be-4a6a-b31f-fd880509d825",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "35f93cb8-e806-4f53-95f4-7bbb896f236e",
+  "meta": {
+    "instanceId": "038b1b627737568b8aaeacdfbb8de48896f9b40ad8d9db1ad0e86d7e690722b2"
+  },
+  "id": "JRjDQRtDoI9p1vzP",
+  "tags": []
+}
